@@ -1,3 +1,5 @@
+import java.util.Arrays;
+
 /**
  * One n-by-n slider-puzzle board. A Board is IMMUTABLE: once it is built,
  * its tiles never change. neighbors() and twin() build NEW boards.
@@ -21,9 +23,32 @@ public class Board {
     /**
      * Build a board from an n-by-n array, where tiles[row][col] is the tile at (row, col).
      */
-    public Board(int[][] tiles) {
+    public Board(int[][] t) {
         // TODO (Step B1): save n, and COPY the tiles into your own new array.
         //                 Do not just write this.tiles = tiles: the caller could change it later.
+
+
+        n = t.length;
+        tiles = new int[n][n];
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                tiles[i][j] = t[i][j];
+
+                if (tiles[i][j] == 0) {
+                    continue;
+                }
+
+                if (tiles[i][j] != i * n + j + 1) {
+                    hamming++;
+                }
+
+                manhattan += Math.abs((i - ((tiles[i][j] - 1) / n))) + Math.abs((j - ((tiles[i][j] - 1) % n)));
+
+            }
+
+
+        }
         // TODO (Step B2): while you copy, add up hamming and manhattan.
         //                 Skip the blank (0): it is not a tile.
     }
@@ -38,27 +63,48 @@ public class Board {
     public String toString() {
         // TODO (Step B1): build the string with a StringBuilder.
         //                 Tip: String.format("%2d ", tile) lines the numbers up.
-        return "";
+
+        StringBuilder b = new StringBuilder();
+
+        b.append(n).append("\n");
+
+        for (int[] i : tiles) {
+            for (int j : i) {
+                b.append(String.format("%2d ", j));
+            }
+
+            b.append("\n");
+        }
+
+        return b.toString();
     }
 
     /** The board size n. */
     public int dimension() {
-        return 0;   // TODO (Step B1)
+        return n;   // TODO (Step B1)
     }
 
     /** Number of tiles out of place (the blank does not count). */
     public int hamming() {
-        return -1;  // TODO (Step B2): return the value you calculated in the constructor
+        return hamming;
     }
 
     /** Sum, over all tiles, of the rows + columns each tile is away from its goal spot. */
     public int manhattan() {
-        return -1;  // TODO (Step B2): return the value you calculated in the constructor
+       return manhattan;
     }
 
     /** Is this the goal board? */
     public boolean isGoal() {
-        return false;   // TODO (Step B3). Hint: which distance is 0 exactly at the goal?
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (tiles[i][j] != i * n + j + 1 && tiles[i][j] != 0) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     /** Same size and the same tile in every position? */
@@ -69,6 +115,14 @@ public class Board {
         //   2. if y is null, or y.getClass() != this.getClass(), return false
         //   3. cast y to a Board; different n means not equal
         //   4. compare every tile
+        if (y == this) {
+            return true;
+        }
+
+        if (y == null || y.getClass() != this.getClass()) return false;
+
+        if (y.toString().equals(toString())) return true;
+
         return false;
     }
 
