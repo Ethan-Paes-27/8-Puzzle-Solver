@@ -2,6 +2,9 @@ import edu.princeton.cs.algs4.In;
 import edu.princeton.cs.algs4.MinPQ;
 import edu.princeton.cs.algs4.StdOut;
 
+import java.util.ArrayList;
+import java.util.PriorityQueue;
+
 /**
  * Solves a slider puzzle with the A* search algorithm.
  *
@@ -17,6 +20,8 @@ public class Solver {
     // TODO (Step S2): add a field that remembers the goal SearchNode you found
     //                 (it stays null if the puzzle can't be solved).
 
+    SearchNode goal;
+
     /** One step of the search: a board, the moves to reach it, and where it came from. */
     private static class SearchNode implements Comparable<SearchNode> {
         private Board board;
@@ -27,35 +32,76 @@ public class Solver {
         SearchNode(Board board, int moves, SearchNode previous) {
             // TODO (Step S1): save the three parameters, then calculate and save
             //                 priority = moves + board.manhattan()
+
+            this.board = board;
+            this.moves = moves;
+            this.previous = previous;
+
+            priority = moves + board.manhattan();
         }
 
         /** Smaller priority comes out of the MinPQ first. */
         @Override
         public int compareTo(SearchNode that) {
-            return 0;   // TODO (Step S1): compare the priority fields (Integer.compare)
+            return Integer.compare(priority, that.priority);
         }
     }
 
     /** Run A* search on the initial board. */
     public Solver(Board initial) {
-        // TODO (Step S2):
+        if (initial == null) {
+            throw new IllegalArgumentException();
+        }
 
+        SearchNode start = new SearchNode(initial, 0, null);
+
+        PriorityQueue<SearchNode> pq = new PriorityQueue<>();
+        pq.add(start);
+
+         while(!pq.isEmpty()) {
+             SearchNode low = pq.poll();
+
+             if (low.board.hamming() == 0) {
+                 goal = low;
+                 break;
+             }
+
+             for (Board b : low.board.neighbors()) {
+                 if (low.previous != null && b.equals(low.previous.board)) {
+                     continue;
+                 }
+
+                 pq.add(new SearchNode(b, low.moves + 1, low));
+             }
+         }
     }
 
     /** Can the initial board be solved? */
     public boolean isSolvable() {
-        return false;   // TODO (Step S2): did you find a goal node?
+        return goal != null;
     }
 
     /** Fewest moves to solve the initial board, or -1 if it can't be solved. */
     public int moves() {
-        return -1;      // TODO (Step S2): the goal node's moves, or -1
+        if (goal == null) {
+            return -1;
+        }
+
+        return goal.moves;
     }
 
     /** The boards from the initial board to the goal, in order, or null if unsolvable. */
     public Iterable<Board> solution() {
-        // TODO (Step S3): follow the previous links back from the goal node,
-        return null;
+        ArrayList<Board> boards = new ArrayList<>();
+
+        SearchNode point = goal;
+
+        while (point != null) {
+            boards.addFirst(point.board);
+            point = point.previous;
+        }
+
+        return boards;
     }
 
     /** Test client from the assignment page. Run it with a puzzle file as the argument. */

@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.Arrays;
 
 /**
@@ -121,9 +122,7 @@ public class Board {
 
         if (y == null || y.getClass() != this.getClass()) return false;
 
-        if (y.toString().equals(toString())) return true;
-
-        return false;
+        return y.toString().equals(toString());
     }
 
     /** Every board one move away: 2, 3 or 4 boards depending on where the blank is. */
@@ -133,14 +132,84 @@ public class Board {
         //   2. for each direction (up, down, left, right) that stays on the board:
         //        copy the tiles, swap the blank with that tile, and add new Board(copy) to a list
         //   3. return the list (a java.util.ArrayList<Board> is an Iterable<Board>)
-        return null;
+
+        int blankR = 0;
+        int blankC = 0;
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (tiles[i][j] == 0) {
+                    blankR = i;
+                    blankC = j;
+
+                    i=n;
+                    j=n;
+                }
+            }
+        }
+
+        ArrayList<Board> list = new ArrayList<>();
+
+        if (blankR > 0) {
+            int[][] i = copy(tiles);
+
+            i[blankR][blankC] = i[blankR-1][blankC];
+            i[blankR-1][blankC] = 0;
+
+            list.add(new Board(i));
+        }
+
+        if (blankR < n-1) {
+            int[][] i = copy(tiles);
+
+            i[blankR][blankC] = i[blankR+1][blankC];
+            i[blankR+1][blankC] = 0;
+
+            list.add(new Board(i));
+        }
+
+        if (blankC > 0) {
+            int[][] i = copy(tiles);
+
+            i[blankR][blankC] = i[blankR][blankC-1];
+            i[blankR][blankC-1] = 0;
+
+            list.add(new Board(i));
+        }
+
+        if (blankC < n-1) {
+            int[][] i = copy(tiles);
+
+            i[blankR][blankC] = i[blankR][blankC+1];
+            i[blankR][blankC+1] = 0;
+
+            list.add(new Board(i));
+        }
+
+        return list;
     }
 
     /** A board made by swapping one pair of tiles (never the blank). */
     public Board twin() {
         // TODO (Step B5): copy the tiles and swap the first two tiles of row 0.
         //                 If the blank is in row 0, use row 1 instead.
-        return null;
+
+        int[][] copy = copy(tiles);
+
+        int row = 0;
+
+        for (int i = 0; i < copy[0].length; i++) {
+            if (copy[0][i] == 0) {
+                row++;
+                break;
+            }
+        }
+
+        int temp = copy[row][0];
+        copy[row][0] = copy[row][1];
+        copy[row][1] = temp;
+
+        return new Board(copy);
     }
 
     /** Quick check: prints the example board from the assignment page. */
@@ -152,5 +221,17 @@ public class Board {
         System.out.println("hamming   = " + b.hamming());     // 5
         System.out.println("manhattan = " + b.manhattan());   // 10
         System.out.println("isGoal    = " + b.isGoal());      // false
+    }
+
+    private int[][] copy(int[][] z) {
+        int[][] c = new int[z.length][z.length];
+
+        for (int i = 0; i < z.length; i++) {
+            for (int j = 0; j < z[0].length; j++) {
+                c[i][j] = z[i][j];
+            }
+        }
+
+        return c;
     }
 }
