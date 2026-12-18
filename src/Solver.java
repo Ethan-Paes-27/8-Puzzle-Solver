@@ -1,5 +1,4 @@
 import edu.princeton.cs.algs4.In;
-import edu.princeton.cs.algs4.MinPQ;
 import edu.princeton.cs.algs4.StdOut;
 
 import java.util.ArrayList;
@@ -54,15 +53,25 @@ public class Solver {
         }
 
         SearchNode start = new SearchNode(initial, 0, null);
+        SearchNode twinStart = new SearchNode(initial.twin(), 0, null);
 
-        PriorityQueue<SearchNode> pq = new PriorityQueue<>();
-        pq.add(start);
+        PriorityQueue<SearchNode> mainPQ = new PriorityQueue<>();
+        PriorityQueue<SearchNode> twinPQ = new PriorityQueue<>();
 
-         while(!pq.isEmpty()) {
-             SearchNode low = pq.poll();
+        mainPQ.add(start);
+        twinPQ.add(twinStart);
+
+         while(!mainPQ.isEmpty() && !twinPQ.isEmpty()) {
+             SearchNode low = mainPQ.poll();
+             SearchNode twinLow = twinPQ.poll();
 
              if (low.board.hamming() == 0) {
                  goal = low;
+                 break;
+             }
+
+             if (twinLow.board.hamming() == 0) {
+                 goal = null;
                  break;
              }
 
@@ -71,7 +80,7 @@ public class Solver {
                      continue;
                  }
 
-                 pq.add(new SearchNode(b, low.moves + 1, low));
+                 mainPQ.add(new SearchNode(b, low.moves + 1, low));
              }
          }
     }
