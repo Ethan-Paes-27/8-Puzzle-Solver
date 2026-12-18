@@ -82,6 +82,14 @@ public class Solver {
 
                  mainPQ.add(new SearchNode(b, low.moves + 1, low));
              }
+
+             for (Board b : twinLow.board.neighbors()) {
+                 if (twinLow.previous != null && b.equals(twinLow.previous.board)) {
+                     continue;
+                 }
+
+                 twinPQ.add(new SearchNode(b, twinLow.moves + 1, twinLow));
+             }
          }
     }
 
@@ -101,8 +109,11 @@ public class Solver {
 
     /** The boards from the initial board to the goal, in order, or null if unsolvable. */
     public Iterable<Board> solution() {
-        ArrayList<Board> boards = new ArrayList<>();
+        if (!isSolvable()) {
+            return null;
+        }
 
+        ArrayList<Board> boards = new ArrayList<>();
         SearchNode point = goal;
 
         while (point != null) {
